@@ -155,6 +155,38 @@ export function formatNodeDiagnostic(node: PlanNode): string {
   return `[node #${node.id}] ${node.op}${location}${indexPart} (${stats.join(", ")})`;
 }
 
+function formatHintTarget(hint: Plan["index_hints"][number]): string {
+  const legacy = hint as { table?: string };
+  if (typeof legacy.table === "string" && legacy.table.length > 0) {
+    return legacy.table;
+  }
+  const target = (
+    hint as {
+      target?: { catalog?: string; schema?: string; relation: string } | null;
+    }
+  ).target;
+  if (!target) {
+    return "(unknown table)";
+  }
+  return [target.catalog, target.schema, target.relation].filter(Boolean).join(".");
+}
+
+function formatAutomaticIndexTarget(node: PlanNode): string {
+  const auto = node.facts.automatic_index as { table?: string } | null | undefined;
+  if (typeof auto?.table === "string" && auto.table.length > 0) {
+    return auto.table;
+  }
+  const rel = (
+    node.facts as {
+      relation?: { catalog?: string; schema?: string; relation: string } | null;
+    }
+  ).relation;
+  if (rel) {
+    return [rel.catalog, rel.schema, rel.relation].filter(Boolean).join(".");
+  }
+  return node.object ?? `node #${node.id}`;
+}
+
 function formatIndexHintsDiagnostic(plan: Plan, focusNodes?: readonly PlanNode[]): string {
   const lines: string[] = [];
 
@@ -162,7 +194,7 @@ function formatIndexHintsDiagnostic(plan: Plan, focusNodes?: readonly PlanNode[]
     const keys = [...hint.equality, ...hint.inequality];
     const include = hint.include.length > 0 ? ` include=(${hint.include.join(", ")})` : "";
     lines.push(
-      `  Index hint on ${hint.table}: key=(${keys.join(", ")})${include} (impact ${hint.impact_pct.toFixed(1)}%)`,
+      `  Index hint on ${formatHintTarget(hint)}: key=(${keys.join(", ")})${include} (impact ${hint.impact_pct.toFixed(1)}%)`,
     );
   }
 
@@ -175,7 +207,7 @@ function formatIndexHintsDiagnostic(plan: Plan, focusNodes?: readonly PlanNode[]
     }
     if (node.facts.automatic_index) {
       lines.push(
-        `  Automatic temp index built on ${node.facts.automatic_index.table}(${node.facts.automatic_index.columns.join(", ")})`,
+        `  Automatic temp index built on ${formatAutomaticIndexTarget(node)}(${node.facts.automatic_index.columns.join(", ")})`,
       );
     }
   }

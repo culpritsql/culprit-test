@@ -65,7 +65,6 @@ export {
   parseDeadlock,
   parsePlan,
   type ChangeKind,
-  type CompareContext,
   type CoreError,
   type Deadlock,
   type Engine,
