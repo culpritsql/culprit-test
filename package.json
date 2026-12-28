@@ -1,6 +1,6 @@
 {
   "name": "@culpritsql/test",
-  "version": "0.5.42",
+  "version": "0.5.43",
   "description": "Execution plan regression assertions, Vitest/Jest matchers, and safe EXPLAIN runners powered by @culpritsql/plans.",
   "license": "MIT",
   "type": "module",
@@ -20,7 +20,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@culpritsql/plans": "^0.8.1"
+    "@culpritsql/plans": "^0.9.2"
   },
   "devDependencies": {
     "@types/node": "^22.15.3",
